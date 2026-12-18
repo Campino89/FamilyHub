@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "FamilyHub",
+  "short_name": "FamilyHub",
+  "description": "Wochenplan, Gerichte und Einkaufsliste für deine Familie.",
+  "lang": "de",
+  "start_url": "/mealplans",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7f3",
+  "theme_color": "#f5f7f3",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
