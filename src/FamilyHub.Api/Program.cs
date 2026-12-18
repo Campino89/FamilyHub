@@ -1,5 +1,8 @@
 using FamilyHub.Application.Shopping;
 using FamilyHub.Infrastructure.Data;
+using FamilyHub.Api.Families;
+using FamilyHub.Application.Families;
+using FamilyHub.Infrastructure.Families;
 using FamilyHub.Infrastructure.Identity;
 using FamilyHub.Api.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -19,6 +22,8 @@ builder.Services.AddDbContext<FamilyHubDbContext>(options =>
 builder.Services.AddScoped<IShoppingListRepository, ShoppingListRepository>();
 builder.Services.AddScoped<IWeeklyMealPlanReader, WeeklyMealPlanReader>();
 builder.Services.AddScoped<ShoppingListService>();
+builder.Services.AddScoped<IFamilyRepository, FamilyRepository>();
+builder.Services.AddScoped<FamilyService>();
 
 builder.Services.AddIdentityApiEndpoints<ApplicationUser>(
         FamilyHub.Infrastructure.Identity.IdentityServiceCollectionExtensions.ConfigureOptions)
@@ -44,7 +49,7 @@ if (app.Environment.IsDevelopment())
 // Reject plaintext auth requests before reading the credential payload.
 app.Use(async (context, next) =>
 {
-    if (context.Request.Path.StartsWithSegments("/api/auth") && !context.Request.IsHttps)
+    if ((context.Request.Path.StartsWithSegments("/api/auth") || context.Request.Path.StartsWithSegments("/api/families")) && !context.Request.IsHttps)
     {
         context.Response.StatusCode = StatusCodes.Status400BadRequest;
         await context.Response.WriteAsync("HTTPS is required for authentication.");
@@ -65,12 +70,10 @@ app.MapControllers();
 if (app.Environment.IsDevelopment())
 {
     app.MapGroup("/api/auth").MapIdentityApi<ApplicationUser>();
+    app.MapFamilyEndpoints();
 }
 
 app.Run();
 
 // Expose the entry point for WebApplicationFactory tests.
 public partial class Program { }
-
-
-

@@ -1,0 +1,36 @@
+@page "/families"
+@model FamilyHub.Web.Pages.Families.IndexModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "/Pages/Account/_Layout.cshtml";
+    ViewData["Title"] = "Meine Familien";
+}
+<h2>Meine Familien</h2>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+@if (Model.ListLoaded)
+{
+    if (Model.Families.Count == 0)
+    {
+        <p>Du gehörst noch keiner Familie an.</p>
+    }
+    else
+    {
+        <ul class="list-group mb-4">
+            @foreach (var family in Model.Families)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                    <span class="text-break">@family.Name</span>
+                    <span class="badge text-bg-secondary">@(family.Role == "Owner" ? "Besitzer" : "Mitglied")</span>
+                </li>
+            }
+        </ul>
+    }
+    <h3 class="h5 mt-4">Familie erstellen</h3>
+    <form method="post" asp-antiforgery="true">
+        <label asp-for="Name" class="form-label">Familienname</label>
+        <input asp-for="Name" class="form-control mb-3" maxlength="100" required />
+        <button type="submit" class="btn btn-primary w-100">Familie erstellen</button>
+    </form>
+}
+<a href="/mealplans" class="btn btn-link mt-3 px-0">Zurück zum Wochenplan</a>

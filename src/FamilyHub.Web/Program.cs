@@ -1,5 +1,6 @@
 using FamilyHub.Web.Components;
 using FamilyHub.Web.Services.Auth;
+using FamilyHub.Web.Services.Families;
 using FamilyHub.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +18,7 @@ builder.Services.AddHttpClient("FamilyHubApi", client =>
 builder.Services.AddScoped<ShoppingListApiClient>();
 
 builder.Services.AddFamilyHubWebAuthentication(builder.Configuration);
+builder.Services.AddScoped<FamilyApiClient>();
 
 var app = builder.Build();
 
