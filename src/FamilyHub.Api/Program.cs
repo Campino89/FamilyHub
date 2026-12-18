@@ -1,5 +1,6 @@
 using FamilyHub.Application.Shopping;
 using FamilyHub.Infrastructure.Data;
+using FamilyHub.Infrastructure.Identity;
 using FamilyHub.Infrastructure.Shopping;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,8 @@ builder.Services.AddDbContext<FamilyHubDbContext>(options =>
 builder.Services.AddScoped<IShoppingListRepository, ShoppingListRepository>();
 builder.Services.AddScoped<IWeeklyMealPlanReader, WeeklyMealPlanReader>();
 builder.Services.AddScoped<ShoppingListService>();
+
+builder.Services.AddFamilyHubIdentity();
 
 builder.Services.AddOpenApi();
 
@@ -37,4 +40,5 @@ app.Run();
 
 // Expose the entry point for WebApplicationFactory tests.
 public partial class Program { }
+
 

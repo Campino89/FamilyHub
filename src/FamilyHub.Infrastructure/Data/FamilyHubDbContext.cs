@@ -1,11 +1,14 @@
 using FamilyHub.Domain.Meals;
 using FamilyHub.Domain.Families;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using FamilyHub.Infrastructure.Identity;
 using FamilyHub.Domain.Shopping;
 
 namespace FamilyHub.Infrastructure.Data;
 
-public class FamilyHubDbContext : DbContext
+public class FamilyHubDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
     // Wird von EF Core Design-Time verwendet
     public FamilyHubDbContext()
@@ -49,7 +52,12 @@ public class FamilyHubDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<ApplicationUser>()
+            .HasIndex(x => x.NormalizedEmail)
+            .IsUnique();
+
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(FamilyHubDbContext).Assembly);
     }
 }
+
