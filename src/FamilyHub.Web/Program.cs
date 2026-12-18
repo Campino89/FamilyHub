@@ -20,6 +20,7 @@ builder.Services.AddScoped<ShoppingListApiClient>();
 builder.Services.AddFamilyHubWebAuthentication(builder.Configuration);
 builder.Services.AddScoped<FamilyApiClient>();
 builder.Services.AddScoped<InvitationApiClient>();
+builder.Services.AddSingleton<ActiveFamilySelectionStore>();
 
 var app = builder.Build();
 

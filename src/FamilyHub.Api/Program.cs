@@ -27,6 +27,7 @@ builder.Services.AddScoped<FamilyService>();
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddScoped<IFamilyInvitationRepository, FamilyInvitationRepository>();
 builder.Services.AddScoped<FamilyInvitationService>();
+builder.Services.AddFamilyAccessAuthorization();
 
 builder.Services.AddIdentityApiEndpoints<ApplicationUser>(
         FamilyHub.Infrastructure.Identity.IdentityServiceCollectionExtensions.ConfigureOptions)

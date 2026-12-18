@@ -12,8 +12,9 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace FamilyHub.Web.Pages.Families;
 
 [Authorize]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class IndexModel(FamilyApiClient api, LocalAuthSessionStore sessions,
-    IWebHostEnvironment environment, ILogger<IndexModel> logger) : PageModel
+    IWebHostEnvironment environment, ILogger<IndexModel> logger, ActiveFamilySelectionStore selection) : PageModel
 {
     [BindProperty]
     [Required(ErrorMessage = "Bitte gib einen Familiennamen ein.")]
@@ -22,11 +23,14 @@ public sealed class IndexModel(FamilyApiClient api, LocalAuthSessionStore sessio
 
     public IReadOnlyList<FamilyInfo> Families { get; private set; } = [];
     public bool ListLoaded { get; private set; }
+    public Guid? ActiveFamilyId { get; private set; }
 
     public Task<IActionResult> OnGetAsync() => ExecuteAsync(false);
     public Task<IActionResult> OnPostAsync() => ExecuteAsync(true);
 
-    private async Task<IActionResult> ExecuteAsync(bool create)
+    public Task<IActionResult> OnPostSelectAsync(Guid? familyId) => ExecuteAsync(false, familyId, true);
+
+    private async Task<IActionResult> ExecuteAsync(bool create, Guid? selectionId = null, bool select = false)
     {
         if (!environment.IsDevelopment())
             return NotFound();
@@ -41,6 +45,18 @@ public sealed class IndexModel(FamilyApiClient api, LocalAuthSessionStore sessio
         try
         {
             var ct = HttpContext.RequestAborted;
+            if (select)
+            {
+                // Name belongs to the separate create form, not the selection form.
+                ModelState.Clear();
+                if (selectionId.HasValue && selectionId.Value != Guid.Empty &&
+                    await api.ValidateSelectionAsync(selectionId.Value, session.AccessToken, ct) is not null &&
+                    selection.Select(id, selectionId.Value))
+                    return Redirect("/families");
+
+                ModelState.AddModelError(string.Empty, "Diese Familie kann nicht ausgewählt werden.");
+            }
+
             if (create && ModelState.IsValid)
             {
                 if (await api.CreateAsync(Name.Trim(), session.AccessToken, ct))
@@ -50,6 +66,12 @@ public sealed class IndexModel(FamilyApiClient api, LocalAuthSessionStore sessio
             }
 
             Families = await api.ListAsync(session.AccessToken, ct);
+            ActiveFamilyId = selection.Get(id);
+            if (ActiveFamilyId.HasValue && !Families.Any(f => f.Id == ActiveFamilyId.Value))
+            {
+                selection.Clear(id);
+                ActiveFamilyId = null;
+            }
             ListLoaded = true;
         }
         catch (HttpRequestException ex) when (ex.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)

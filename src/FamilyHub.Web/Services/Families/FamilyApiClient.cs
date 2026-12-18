@@ -34,6 +34,24 @@ public sealed class FamilyApiClient(IHttpClientFactory factory)
         return true;
     }
 
+    public async Task<FamilyInfo?> ValidateSelectionAsync(Guid familyId, string accessToken, CancellationToken ct)
+    {
+        if (familyId == Guid.Empty)
+            return null;
+
+        using var client = CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/families/current");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        request.Headers.Add("X-Family-Id", familyId.ToString("D"));
+        using var response = await client.SendAsync(request, ct);
+        if (response.StatusCode == HttpStatusCode.Forbidden)
+            return null;
+        response.EnsureSuccessStatusCode();
+        var family = await response.Content.ReadFromJsonAsync<FamilyInfo>(cancellationToken: ct);
+        return family is not null && family.Id == familyId
+            ? family : throw new InvalidOperationException("Unexpected family response.");
+    }
+
     private HttpClient CreateClient()
     {
         var client = factory.CreateClient("FamilyHubAuthApi");

@@ -19,9 +19,20 @@
         <ul class="list-group mb-4">
             @foreach (var family in Model.Families)
             {
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <span class="text-break">@family.Name</span>
                     <span class="badge text-bg-secondary">@(family.Role == "Owner" ? "Besitzer" : "Mitglied")</span>
+                    @if (Model.ActiveFamilyId == family.Id)
+                    {
+                        <span class="badge text-bg-success">Aktiv</span>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="Select" asp-antiforgery="true">
+                            <input type="hidden" name="familyId" value="@family.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Auswählen</button>
+                        </form>
+                    }
                     @if (family.Role == "Owner")
                     {
                         <a class="btn btn-sm btn-outline-primary" href="/families/invitations/@family.Id">Einladen</a>

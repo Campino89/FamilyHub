@@ -21,6 +21,11 @@ public static class FamilyEndpoints
         group.MapGet("/{id:guid}", GetAsync);
         group.MapPost("", CreateAsync);
         group.MapInvitationEndpoints();
+        group.MapGet("/current", (ICurrentFamily current, HttpContext http) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+            return Results.Ok(current.Require().Family);
+        }).RequireAuthorization(FamilyAccessAuthorization.Policy);
     }
 
     private static async Task<IResult> ListAsync(ClaimsPrincipal principal,
