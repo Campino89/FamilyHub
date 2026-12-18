@@ -1,4 +1,5 @@
 using FamilyHub.Web.Components;
+using FamilyHub.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,8 @@ builder.Services.AddHttpClient("FamilyHubApi", client =>
     client.BaseAddress = new Uri(
         builder.Configuration["ApiBaseUrl"]!);
 });
+
+builder.Services.AddScoped<ShoppingListApiClient>();
 
 var app = builder.Build();
 
@@ -31,3 +34,4 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
