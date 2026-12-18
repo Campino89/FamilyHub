@@ -30,7 +30,7 @@
                     </div>
                 </details>
             }
-            else
+            else if (!Context.Request.Path.StartsWithSegments("/account/login"))
             {
                 <a class="btn btn-outline-primary" href="/account/login">Anmelden</a>
             }

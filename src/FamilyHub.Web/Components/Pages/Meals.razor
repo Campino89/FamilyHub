@@ -7,63 +7,32 @@
 @using System.Net.Http.Json
 @inject IFamilyDataClientFactory FamilyClient
 
-<h3>Gerichte</h3>
-<a href="/families" data-enhance-nav="false" class="btn btn-link px-0 mb-2">Familie auswählen / wechseln</a>
-
-<div class="fh-meal-add">
-    <label class="form-label" for="new-meal">Neues Gericht</label>
-    <input id="new-meal" class="form-control" @bind="newMealName" placeholder="z. B. Lasagne" />
-    <button class="btn btn-primary" @onclick="CreateMeal">Gericht hinzufügen</button>
-</div>
-<div class="fh-search">
-    <label class="form-label" for="meal-search">Gerichte suchen</label>
-    <input id="meal-search" type="search" class="form-control" @bind="mealSearch" @bind:event="oninput" placeholder="Gericht suchen" />
-</div>
-
-@if (!string.IsNullOrWhiteSpace(errorMessage))
-{
-    <div class="alert alert-danger">
-        @errorMessage
+<PageTitle>Gerichte</PageTitle>
+<section class="fh-screen">
+    <div class="fh-screen-heading">
+        <h3>Gerichte</h3>
+        <a href="/families" data-enhance-nav="false" class="fh-family-link">Familie</a>
     </div>
-}
-
-@if (meals is null)
-{
-    <p>Lade Gerichte...</p>
-}
-else if (meals.Count == 0)
-{
-    <p>Noch keine Gerichte vorhanden.</p>
-}
-else if (!FilteredMeals.Any())
-{
-    <p>Keine passenden Gerichte gefunden.</p>
-}
-else
-{
-    <ul class="list-group fh-meal-list">
-        @foreach (var meal in FilteredMeals)
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger fh-message" role="alert">@errorMessage</div>
+    }
+    @if (editingMealId is Guid detailId && meals?.FirstOrDefault(x => x.Id == detailId) is MealDto detailMeal)
+    {
+        <div class="fh-screen-heading">
+            <h4>@detailMeal.Name</h4>
+            <button class="btn btn-outline-danger" @onclick="() => confirmDeleteMeal = !confirmDeleteMeal">Löschen</button>
+        </div>
+        @if (confirmDeleteMeal)
         {
-            <li class="list-group-item">
-
-                <div class="fh-meal-row">
-                    <span class="fh-meal-name">@meal.Name</span>
-                    <div class="fh-meal-actions">
-                        <button class="btn btn-outline-primary btn-sm me-2"
-                                @onclick="() => EditComponents(meal.Id)">
-                            Bestandteile
-                        </button>
-
-                        <button class="btn btn-outline-danger btn-sm"
-                                @onclick="() => DeleteMeal(meal.Id)">
-                            Löschen
-                        </button>
-                    </div>
-                </div>
-
-                @if (editingMealId == meal.Id)
-                {
-                    <div class="mt-3 border-top pt-3">
+            <div class="fh-compact-card">
+                <p>Dieses Gericht wirklich löschen?</p>
+                <button class="btn btn-danger" @onclick="() => DeleteDetail(detailMeal.Id)">Ja, löschen</button>
+                <button class="btn btn-outline-secondary" @onclick="() => confirmDeleteMeal = false">Nein</button>
+            </div>
+        }
+        <div class="fh-content">
+            <div class="fh-compact-card">
 
                         <h6>Bestandteile</h6>
 
@@ -159,29 +128,99 @@ else
                             }
                         }
 
-                        <div class="mt-3">
-
-                            <button class="btn btn-success btn-sm me-2"
-                                    @onclick="() => SaveComponents(meal.Id)">
-                                Speichern
-                            </button>
-
-                            <button class="btn btn-secondary btn-sm"
-                                    @onclick="CancelEditComponents">
-                                Abbrechen
-                            </button>
-
-                        </div>
-
+                        
                     </div>
-                }
-
-            </li>
+        </div>
+        <div class="fh-footer-actions">
+            <button class="btn btn-outline-secondary" @onclick="CloseDetail">Zurück</button>
+            <button class="btn btn-primary" @onclick="() => SaveComponents(detailMeal.Id)">Speichern</button>
+        </div>
+    }
+    else if (showAddMeal)
+    {
+        <div class="fh-content">
+            <div class="fh-compact-card">
+                <label class="form-label" for="new-meal">Neues Gericht</label>
+                <input id="new-meal" class="form-control mb-2" @bind="newMealName" placeholder="z. B. Lasagne" />
+                <button class="btn btn-primary w-100" @onclick="CreateMealCompact">Hinzufügen</button>
+            </div>
+        </div>
+        <button class="btn btn-outline-secondary" @onclick="() => showAddMeal = false">Zurück</button>
+    }
+    else
+    {
+        <div class="fh-searchbar">
+            <input id="meal-search" type="search" class="form-control" aria-label="Gerichte suchen" @bind="SearchValue" @bind:event="oninput" placeholder="Gerichte suchen" />
+            <button class="btn btn-primary" @onclick="() => showAddMeal = true">+ Neu</button>
+        </div>
+        <div class="fh-content">
+            @if (meals is null)
+            {
+                <p>Lade Gerichte...</p>
+            }
+            else if (!FilteredMeals.Any())
+            {
+                <p>Keine passenden Gerichte vorhanden.</p>
+            }
+            else
+            {
+                <div class="fh-meal-overview">
+                    @foreach (var meal in FilteredMeals.Skip(MealPage * MealPageSize).Take(MealPageSize))
+                    {
+                        <button class="fh-meal-compact-row" @key="meal.Id" @onclick="() => EditComponents(meal.Id)">
+                            <span>@meal.Name</span><span aria-hidden="true">›</span>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+        @if (MealPageCount > 1)
+        {
+            <div class="fh-pager">
+                <button class="btn btn-outline-secondary" aria-label="Vorherige Seite" disabled="@(MealPage == 0)" @onclick="() => mealPage = MealPage - 1">←</button>
+                <span>Seite @(MealPage + 1) / @MealPageCount</span>
+                <button class="btn btn-outline-secondary" aria-label="Nächste Seite" disabled="@(MealPage + 1 >= MealPageCount)" @onclick="() => mealPage = MealPage + 1">→</button>
+            </div>
         }
-    </ul>
-}
+    }
+</section>
 
 @code {
+    private bool showAddMeal;
+    private bool confirmDeleteMeal;
+    private int mealPage;
+    private const int MealPageSize = 6;
+    private int MealPageCount => Math.Max(1, (FilteredMeals.Count() + MealPageSize - 1) / MealPageSize);
+    private int MealPage => Math.Clamp(mealPage, 0, MealPageCount - 1);
+    private string SearchValue
+    {
+        get => mealSearch;
+        set { mealSearch = value; mealPage = 0; }
+    }
+
+    private async Task CreateMealCompact()
+    {
+        if (string.IsNullOrWhiteSpace(newMealName)) return;
+        await CreateMeal();
+        if (errorMessage is null && string.IsNullOrEmpty(newMealName))
+        {
+            showAddMeal = false;
+            mealPage = 0;
+        }
+    }
+
+    private void CloseDetail()
+    {
+        confirmDeleteMeal = false;
+        CancelEditComponents();
+    }
+
+    private async Task DeleteDetail(Guid id)
+    {
+        await DeleteMeal(id);
+        if (errorMessage is null) CloseDetail();
+    }
+
     private List<MealDto>? meals;
     private string mealSearch = string.Empty;
     private IEnumerable<MealDto> FilteredMeals => (meals ?? new List<MealDto>())

@@ -10,97 +10,103 @@
 
 <PageTitle>Einkaufsliste</PageTitle>
 
-<h2>Einkaufsliste</h2>
-<a href="/families" data-enhance-nav="false" class="btn btn-link px-0 mb-2">Familie auswählen / wechseln</a>
-
-<div class="card mb-3">
-    <div class="card-body">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            <button type="button" class="btn btn-outline-secondary" disabled="@busy"
-                    aria-label="Vorherige Woche" @onclick="() => ChangeWeek(-1)">←</button>
-            <div class="text-center flex-grow-1">
-                <strong>KW @Week / @Year</strong>
-                <div class="text-muted">@monday.ToString("dd.MM.yyyy") – @monday.AddDays(6).ToString("dd.MM.yyyy")</div>
-            </div>
-            <button type="button" class="btn btn-outline-secondary" disabled="@busy"
-                    aria-label="Nächste Woche" @onclick="() => ChangeWeek(1)">→</button>
-        </div>
-        <div class="d-flex flex-wrap gap-2 mt-3">
-            <button type="button" class="btn btn-outline-secondary" disabled="@busy"
-                    @onclick="GoToCurrentWeek">Aktuelle Woche</button>
-            <button type="button" class="btn btn-primary" disabled="@busy"
-                    @onclick="Generate">Aus Wochenplan generieren</button>
-            <button type="button" class="btn btn-outline-secondary" disabled="@busy"
-                    @onclick="Refresh">Aktualisieren</button>
-        </div>
+<section class="fh-screen">
+    <div class="fh-screen-heading">
+        <h2>Einkaufsliste</h2>
+        <a href="/families" data-enhance-nav="false" class="fh-family-link">Familie</a>
     </div>
-</div>
-
-@if (errorMessage is not null)
-{
-    <div class="alert alert-danger" role="alert">@errorMessage</div>
-}
-
-@if (busy)
-{
-    <div class="text-muted mb-2" role="status">Bitte warten …</div>
-}
-
-<form class="mb-3" @onsubmit="Add" @onsubmit:preventDefault>
-    <label for="shopping-item-name" class="form-label">Artikel manuell hinzufügen</label>
-    <div class="input-group">
-        <input id="shopping-item-name" class="form-control" placeholder="z. B. Milch"
-               maxlength="200" disabled="@busy" @bind="newName" @bind:event="oninput" />
-        <button type="submit" class="btn btn-primary" disabled="@(busy || string.IsNullOrWhiteSpace(newName))">
-            Hinzufügen
-        </button>
+    <div class="fh-week-switch">
+        <button class="btn btn-outline-secondary" disabled="@busy" aria-label="Vorherige Woche" @onclick="() => ChangeWeek(-1)">←</button>
+        <div class="fh-week-label">KW @Week / @Year<small>@monday.ToString("dd.MM.") – @monday.AddDays(6).ToString("dd.MM.")</small></div>
+        <button class="btn btn-outline-secondary" disabled="@busy" aria-label="Nächste Woche" @onclick="() => ChangeWeek(1)">→</button>
     </div>
-</form>
-
-@if (list is not null)
-{
-    <div class="mb-3">
-        <strong>@CompletedCount von @list.Items.Count Artikeln erledigt</strong>
-        @if (list.Items.Count > 0)
+    <div class="fh-inline-actions">
+        <button class="btn btn-primary" disabled="@busy" @onclick="Generate">Aus Wochenplan</button>
+        <button class="btn btn-outline-secondary" disabled="@busy" @onclick="GoToCurrentWeek">Heute</button>
+        <button class="btn btn-outline-secondary" disabled="@busy" @onclick="Refresh" aria-label="Aktualisieren" title="Aktualisieren">↻</button>
+    </div>
+    <form class="fh-searchbar" @onsubmit="Add" @onsubmit:preventDefault>
+        <input id="shopping-item-name" class="form-control" aria-label="Artikel hinzufügen" placeholder="z. B. Milch" maxlength="200"
+               disabled="@busy" @bind="newName" @bind:event="oninput" />
+        <button type="submit" class="btn btn-primary" disabled="@(busy || string.IsNullOrWhiteSpace(newName))">+ Artikel</button>
+    </form>
+    @if (errorMessage is not null)
+    {
+        <div class="alert alert-danger fh-message" role="alert">@errorMessage</div>
+    }
+    @if (list is not null)
+    {
+        <div class="fh-shop-progress">
+            <small>@CompletedCount von @list.Items.Count erledigt @(busy ? " · Bitte warten…" : "")</small>
+            @if (list.Items.Count > 0)
+            {
+                <progress class="fh-progress" max="@list.Items.Count" value="@CompletedCount" aria-label="Einkaufsfortschritt"></progress>
+            }
+        </div>
+        <div class="fh-tabs" role="group" aria-label="Artikel filtern">
+            <button type="button" class="@(showCompleted ? "" : "active")" aria-pressed="@(!showCompleted ? "true" : "false")" @onclick="() => SetCompletedFilter(false)">Offen (@(list.Items.Count - CompletedCount))</button>
+            <button type="button" class="@(showCompleted ? "active" : "")" aria-pressed="@(showCompleted ? "true" : "false")" @onclick="() => SetCompletedFilter(true)">Erledigt (@CompletedCount)</button>
+        </div>
+    }
+    <div class="fh-content">
+        @if (list is not null)
         {
-            <progress class="fh-progress" max="@list.Items.Count" value="@CompletedCount"
-                      aria-label="Einkaufsfortschritt"></progress>
+            @if (!VisibleItems.Any())
+            {
+                <div class="fh-compact-card">@(showCompleted ? "Noch keine erledigten Artikel." : "Keine offenen Artikel.")</div>
+            }
+            else
+            {
+                <ul class="fh-shop-compact-list">
+                    @foreach (var item in VisibleItems.Skip(ShopPage * ShopPageSize).Take(ShopPageSize))
+                    {
+                        <li class="fh-shop-compact-row" @key="item.Id">
+                            <button type="button" class="fh-shop-toggle @(item.IsCompleted ? "done" : "")" disabled="@busy"
+                                    aria-pressed="@(item.IsCompleted ? "true" : "false")" @onclick="() => Toggle(item)">
+                                <span class="fh-check-mark" aria-hidden="true">@(item.IsCompleted ? "✓" : "")</span>
+                                <span class="fh-shop-name">@item.Name</span>
+                            </button>
+                            <button type="button" class="btn btn-outline-danger" disabled="@busy" aria-label="Artikel löschen: @item.Name" @onclick="() => Delete(item)">×</button>
+                        </li>
+                    }
+                </ul>
+            }
+        }
+        else if (busy)
+        {
+            <p role="status">Bitte warten…</p>
+        }
+        else if (errorMessage is null)
+        {
+            <div class="fh-compact-card">Noch keine Einkaufsliste. Füge Artikel hinzu oder generiere sie aus dem Wochenplan.</div>
         }
     </div>
-
-    @if (list.Items.Count == 0)
+    @if (list is not null && ShopPageCount > 1)
     {
-        <div class="alert alert-light border">Deine Einkaufsliste ist leer.</div>
+        <div class="fh-pager">
+            <button class="btn btn-outline-secondary" aria-label="Vorherige Seite" disabled="@(ShopPage == 0)" @onclick="() => shopPage = ShopPage - 1">←</button>
+            <span>Seite @(ShopPage + 1) / @ShopPageCount</span>
+            <button class="btn btn-outline-secondary" aria-label="Nächste Seite" disabled="@(ShopPage + 1 >= ShopPageCount)" @onclick="() => shopPage = ShopPage + 1">→</button>
+        </div>
     }
-    else
-    {
-        <ul class="list-group fh-shop-list mb-3">
-            @foreach (var item in list.Items)
-            {
-                <li class="fh-shop-item @(item.IsCompleted ? "done" : "")" @key="item.Id">
-                    <button type="button" class="fh-check" disabled="@busy"
-                            aria-pressed="@(item.IsCompleted ? "true" : "false")"
-                            aria-label="@(item.IsCompleted ? "Artikel wieder öffnen" : "Artikel abhaken")"
-                            @onclick="() => Toggle(item)">@(item.IsCompleted ? "✓" : "")</button>
-                    <div>
-                        <span class="fh-shop-name">@item.Name</span>
-                        <small class="fh-shop-source">@(item.Source == "MealPlan" ? "Wochenplan" : "Manuell")</small>
-                    </div>
-                    <button type="button" class="btn btn-outline-danger" disabled="@busy"
-                            @onclick="() => Delete(item)">Löschen</button>
-                </li>
-            }
-        </ul>
-    }
-}
-else if (!busy && errorMessage is null)
-{
-    <div class="alert alert-light border">
-        Noch keine Einkaufsliste für diese Woche. Generiere sie aus dem Wochenplan oder füge einen Artikel hinzu.
-    </div>
-}
+</section>
 
 @code {
+    private bool showCompleted;
+    private int shopPage;
+    private const int ShopPageSize = 5;
+    private IEnumerable<ShoppingListItemDto> VisibleItems => list is null
+        ? Enumerable.Empty<ShoppingListItemDto>()
+        : list.Items.Where(x => x.IsCompleted == showCompleted);
+    private int ShopPageCount => Math.Max(1, (VisibleItems.Count() + ShopPageSize - 1) / ShopPageSize);
+    private int ShopPage => Math.Clamp(shopPage, 0, ShopPageCount - 1);
+
+    private void SetCompletedFilter(bool completed)
+    {
+        showCompleted = completed;
+        shopPage = 0;
+    }
+
     private DateTime monday = StartOfWeek(DateTime.Today);
     private ShoppingListDto? list;
     private string newName = string.Empty;
@@ -121,6 +127,7 @@ else if (!busy && errorMessage is null)
     private Task ChangeWeek(int direction) => Run(async () =>
     {
         monday = monday.AddDays(direction * 7);
+        SetCompletedFilter(false);
         list = null;
         newName = string.Empty;
         list = await Api.GetAsync(Year, Week);
@@ -129,6 +136,7 @@ else if (!busy && errorMessage is null)
     private Task GoToCurrentWeek() => Run(async () =>
     {
         monday = StartOfWeek(DateTime.Today);
+        SetCompletedFilter(false);
         list = null;
         newName = string.Empty;
         list = await Api.GetAsync(Year, Week);
@@ -138,6 +146,7 @@ else if (!busy && errorMessage is null)
 
     private Task Add() => Run(async () =>
     {
+        SetCompletedFilter(false);
         if (string.IsNullOrWhiteSpace(newName))
             return;
 

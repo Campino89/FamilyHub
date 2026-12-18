@@ -9,101 +9,100 @@
 @using System.Net.Http.Json
 @inject IFamilyDataClientFactory FamilyClient
 
-<h2>Wochenplan</h2>
-<a href="/families" data-enhance-nav="false" class="btn btn-link px-0 mb-2">Familie auswählen / wechseln</a>
-
-<div class="fh-week-inputs">
-    <div >
-        <label class="form-label" for="week-year">Jahr</label>
-        <input id="week-year" class="form-control"
-               type="number"
-               @bind="year" />
+<PageTitle>Wochenplan</PageTitle>
+<section class="fh-screen">
+    <div class="fh-screen-heading">
+        <h2>Wochenplan</h2>
+        <a href="/families" data-enhance-nav="false" class="fh-family-link">Familie</a>
     </div>
-
-    <div >
-        <label class="form-label" for="week-number">Kalenderwoche</label>
-        <input id="week-number" class="form-control"
-               type="number"
-               min="1"
-               max="53"
-               @bind="calendarWeek" />
+    <div class="fh-pinned">
+        <div class="fh-week-switch">
+            <button type="button" class="btn btn-outline-secondary" disabled="@(loading || saving || HasWeekChanges)" aria-label="Vorherige Woche" @onclick="() => MoveWeek(-1)">←</button>
+            <button type="button" class="fh-week-label" disabled="@(loading || saving || HasWeekChanges)" @onclick="OpenWeekPicker" title="Kalenderwoche auswählen">KW @calendarWeek / @year <span aria-hidden="true">⌄</span></button>
+            <button type="button" class="btn btn-outline-secondary" disabled="@(loading || saving || HasWeekChanges)" aria-label="Nächste Woche" @onclick="() => MoveWeek(1)">→</button>
+        </div>
+        @if (showWeekPicker)
+        {
+            <div class="fh-compact-card fh-week-picker">
+                <label for="jump-year">Jahr</label>
+                <label for="jump-week">KW</label>
+                <input id="jump-year" class="form-control" type="number" @bind="jumpYear" min="1" max="9998" />
+                <input id="jump-week" class="form-control" type="number" @bind="jumpWeek" min="1" max="53" />
+                <button class="btn btn-primary" @onclick="() => SelectWeek(jumpYear, jumpWeek)" disabled="@(loading || saving || HasWeekChanges)">Laden</button>
+                <button class="btn btn-outline-secondary" @onclick="GoToCurrentWeek" disabled="@(loading || saving || HasWeekChanges)">Heute</button>
+                <button class="btn btn-link" @onclick="() => showWeekPicker = false">Schließen</button>
+            </div>
+        }
+        @if (HasWeekChanges)
+        {
+            <div class="fh-status" role="status">Ungespeicherte Änderungen</div>
+        }
     </div>
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger fh-message" role="alert">@errorMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="alert alert-success fh-message" role="status">@successMessage</div>
+    }
 
-    <div class="fh-week-load">
-        <button class="btn btn-primary"
-                @onclick="LoadPlan">
-            Wochenplan laden
-        </button>
-    </div>
-</div>
-
-@if (!string.IsNullOrWhiteSpace(errorMessage))
-{
-    <div class="alert alert-danger">
-        @errorMessage
-    </div>
-}
-
-@if (!string.IsNullOrWhiteSpace(successMessage))
-{
-    <div class="alert alert-success">
-        @successMessage
-    </div>
-}
-
-@if (loading)
-{
-    <p>Wochenplan wird geladen...</p>
-}
-else if (plan is null)
-{
-    <div class="alert alert-info">
-        Für KW @calendarWeek / @year existiert noch kein Wochenplan.
-    </div>
-
-    <button class="btn btn-success"
-            @onclick="CreatePlan">
-        Wochenplan anlegen
-    </button>
-}
-else
-{
-    <div class="fh-week-toolbar">
-        <h4 class="mb-0">
-            KW @plan.CalendarWeek / @plan.Year
-        </h4>
-
-        <button class="btn btn-success"
-                disabled="@saving"
-                @onclick="SaveWeek">
-            @if (saving)
+    <div class="fh-content">
+        @if (loading)
+        {
+            <p>Wochenplan wird geladen...</p>
+        }
+        else if (plan is null)
+        {
+            @if (string.IsNullOrWhiteSpace(errorMessage))
             {
-                <span>Speichere...</span>
+                <div class="fh-compact-card">
+                    <p>Für KW @calendarWeek / @year existiert noch kein Wochenplan.</p>
+                    <button class="btn btn-primary w-100" disabled="@saving" @onclick="CreatePlan">Wochenplan anlegen</button>
+                </div>
             }
             else
             {
-                <span>Woche speichern</span>
+                <button class="btn btn-outline-primary" @onclick="LoadPlan">Erneut laden</button>
             }
-        </button>
-    </div>
-
-    <div class="fh-week-grid">
+        }
+        else if (selectedDay is null)
+        {
+            <div class="fh-week-overview">
                 @foreach (var day in days)
                 {
-                    <article class="fh-day-card" @key="day.Date">
+                    <button type="button" class="fh-week-row @(day.Date == DateOnly.FromDateTime(DateTime.Today) ? "today" : "")"
+                            @key="day.Date" @onclick="() => OpenDay(day)" disabled="@saving">
+                        <span class="fh-week-date"><strong>@GetDayName(day.Date)</strong><small>@day.Date.ToString("dd.MM.")</small></span>
+                        <span class="fh-week-meal">
+                            <strong>@GetMealName(day)</strong>
+                            @if (day.SelectedSideDishIds.Count > 0)
+                            {
+                                <small>@string.Join(", ", GetSelectedSideDishes(day).Select(x => x.Name))</small>
+                            }
+                        </span>
+                        <span aria-hidden="true">›</span>
+                    </button>
+                }
+            </div>
+        }
+        else if (selectedDay is DayViewModel editDay)
+        {
+            <fieldset disabled="@saving" class="fh-editor-fieldset">
+                <article class="fh-day-card fh-day-editor" @key="editDay.Date">
                         <header class="fh-day-header">
-                            <strong>@GetDayName(day.Date)</strong>
+                            <strong>@GetDayName(editDay.Date)</strong>
 
                             
 
                             <small class="text-muted">
-                                @day.Date.ToString("dd.MM.yyyy")
+                                @editDay.Date.ToString("dd.MM.yyyy")
                             </small>
                         </header>
                         <div>
-                            <select class="form-select" aria-label="Gericht für @GetDayName(day.Date)"
-                                    @bind="day.SelectedMealId"
-                                    @bind:after="() => MealChanged(day)">
+                            <select class="form-select" aria-label="Gericht für @GetDayName(editDay.Date)"
+                                    @bind="editDay.SelectedMealId"
+                                    @bind:after="() => MealChanged(editDay)">
 
                                 <option value="">
                                     -- kein Gericht --
@@ -118,7 +117,7 @@ else
 
                             </select>
 
-                            @if (!string.IsNullOrWhiteSpace(day.SelectedMealId))
+                            @if (!string.IsNullOrWhiteSpace(editDay.SelectedMealId))
                             {
                                 <div class="mt-3 border-top pt-3">
 
@@ -127,17 +126,17 @@ else
 
                                         <button class="btn btn-outline-secondary btn-sm"
                                                 type="button"
-                                                @onclick="() => ToggleSideDishes(day)">
-                                            @(day.ShowSideDishes
+                                                @onclick="() => ToggleSideDishes(editDay)">
+                                            @(editDay.ShowSideDishes
                                                 ? "Beilagen schließen"
                                                 : "Beilagen bearbeiten")
                                         </button>
                                     </div>
 
-                                    @if (day.SelectedSideDishIds.Count > 0)
+                                    @if (editDay.SelectedSideDishIds.Count > 0)
                                     {
                                         <div class="mb-2">
-                                            @foreach (var sideDish in GetSelectedSideDishes(day))
+                                            @foreach (var sideDish in GetSelectedSideDishes(editDay))
                                             {
                                                 <span class="badge text-bg-secondary me-1 mb-1">
                                                     @sideDish.Name
@@ -152,13 +151,13 @@ else
                                         </div>
                                     }
 
-                                    @if (day.ShowSideDishes)
+                                    @if (editDay.ShowSideDishes)
                                     {
                                         <div class="border rounded p-3">
 
                                             @{
                                                 var availableSideDishes =
-                                                    GetAvailableSideDishes(day);
+                                                    GetAvailableSideDishes(editDay);
                                             }
 
                                             @if (availableSideDishes.Count > 0)
@@ -166,7 +165,7 @@ else
                                                 <div class="input-group mb-3">
 
                                                     <select class="form-select"
-                                                            @bind="day.SideDishToAddId">
+                                                            @bind="editDay.SideDishToAddId">
 
                                                         <option value="">
                                                             Vorhandene Beilage auswählen...
@@ -183,19 +182,19 @@ else
 
                                                     <button class="btn btn-outline-primary"
                                                             type="button"
-                                                            disabled="@(day.SideDishToAddId is null)"
-                                                            @onclick="() => AddExistingSideDish(day)">
+                                                            disabled="@(editDay.SideDishToAddId is null)"
+                                                            @onclick="() => AddExistingSideDish(editDay)">
                                                         Hinzufügen
                                                     </button>
 
                                                 </div>
                                             }
 
-                                            @if (day.SelectedSideDishIds.Count > 0)
+                                            @if (editDay.SelectedSideDishIds.Count > 0)
                                             {
                                                 <div class="mb-3">
 
-                                                    @foreach (var sideDish in GetSelectedSideDishes(day))
+                                                    @foreach (var sideDish in GetSelectedSideDishes(editDay))
                                                     {
                                                         <div class="d-flex justify-content-between
                                                             align-items-center
@@ -208,7 +207,7 @@ else
 
                                                             <button class="btn btn-outline-danger btn-sm"
                                                                     type="button"
-                                                                    @onclick="() => RemoveSideDish(day, sideDish.Id)">
+                                                                    @onclick="() => RemoveSideDish(editDay, sideDish.Id)">
                                                                 Entfernen
                                                             </button>
 
@@ -221,12 +220,12 @@ else
                                             <div class="input-group">
 
                                                 <input class="form-control"
-                                                       @bind="day.NewSideDishName"
+                                                       @bind="editDay.NewSideDishName"
                                                        placeholder="Neue Beilage, z.B. Reis" />
 
                                                 <button class="btn btn-outline-primary"
                                                         type="button"
-                                                        @onclick="() => CreateSideDish(day)">
+                                                        @onclick="() => CreateSideDish(editDay)">
                                                     Neu anlegen
                                                 </button>
 
@@ -239,27 +238,107 @@ else
                             }
                         </div>
                     </article>
-                }
+            </fieldset>
+        }
     </div>
-
-    <div class="fh-week-save">
-        <button class="btn btn-success"
-                disabled="@saving"
-                @onclick="SaveWeek">
-            @if (saving)
+    @if (plan is not null && !loading)
+    {
+        <div class="fh-footer-actions">
+            @if (selectedDay is not null)
             {
-                <span>Speichere...</span>
+                <button class="btn btn-outline-secondary" disabled="@saving" @onclick="() => selectedDay = null">Übersicht</button>
             }
-            else
+            @if (selectedDay is null && HasWeekChanges)
             {
-                <span>Woche speichern</span>
+                <button class="btn btn-outline-secondary" disabled="@saving" @onclick="ConfirmDiscard">@(confirmDiscard ? "Verwerfen bestätigen" : "Verwerfen")</button>
             }
-        </button>
-    </div>
-}
+            <button class="btn btn-success" disabled="@(saving || !HasWeekChanges)" @onclick="SaveWeek">@(saving ? "Speichere…" : "Woche speichern")</button>
+        </div>
+    }
+</section>
 
-@code
-{
+@code {
+    private DayViewModel? selectedDay;
+    private bool confirmDiscard;
+
+    private void ConfirmDiscard()
+    {
+        if (saving || loading) return;
+        if (!confirmDiscard)
+        {
+            confirmDiscard = true;
+            return;
+        }
+        confirmDiscard = false;
+        selectedDay = null;
+        BuildDays();
+        errorMessage = null;
+        successMessage = null;
+    }
+
+    private void OpenDay(DayViewModel day)
+    {
+        confirmDiscard = false;
+        selectedDay = day;
+    }
+
+    private bool showWeekPicker;
+    private int jumpYear;
+    private int jumpWeek;
+
+    private string GetMealName(DayViewModel day) =>
+        Guid.TryParse(day.SelectedMealId, out var mealId)
+            ? meals.FirstOrDefault(x => x.Id == mealId)?.Name
+              ?? plan?.Entries.FirstOrDefault(x => x.MealId == mealId)?.Meal.Name
+              ?? "Gericht"
+            : "Kein Gericht";
+
+    private bool HasWeekChanges => plan is not null && days.Any(day =>
+    {
+        var entry = plan.Entries.SingleOrDefault(x => x.Date == day.Date);
+        var originalMeal = entry?.MealId.ToString() ?? string.Empty;
+        return !string.Equals(originalMeal, day.SelectedMealId, StringComparison.OrdinalIgnoreCase)
+            || !day.SelectedSideDishIds.SetEquals(entry?.SideDishes.Select(x => x.Id) ?? Enumerable.Empty<Guid>());
+    });
+
+    private void OpenWeekPicker()
+    {
+        jumpYear = year;
+        jumpWeek = calendarWeek;
+        showWeekPicker = !showWeekPicker;
+    }
+
+    private Task GoToCurrentWeek() =>
+        SelectWeek(ISOWeek.GetYear(DateTime.Today), ISOWeek.GetWeekOfYear(DateTime.Today));
+
+    private async Task MoveWeek(int direction)
+    {
+        if (loading || saving || HasWeekChanges) return;
+        try
+        {
+            var monday = ISOWeek.ToDateTime(year, calendarWeek, DayOfWeek.Monday).AddDays(direction * 7);
+            await SelectWeek(ISOWeek.GetYear(monday), ISOWeek.GetWeekOfYear(monday));
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            errorMessage = "Diese Kalenderwoche ist nicht verfügbar.";
+        }
+    }
+
+    private async Task SelectWeek(int targetYear, int targetWeek)
+    {
+        if (loading || saving || HasWeekChanges) return;
+        if (targetYear < 1 || targetYear > 9998 || targetWeek < 1 || targetWeek > ISOWeek.GetWeeksInYear(targetYear))
+        {
+            errorMessage = "Bitte eine gültige Kalenderwoche eingeben.";
+            return;
+        }
+        year = targetYear;
+        calendarWeek = targetWeek;
+        showWeekPicker = false;
+        await LoadPlan();
+    }
+
     private int year;
     private int calendarWeek;
 
@@ -398,15 +477,10 @@ else
     }
 
 
-    private async Task CreateSideDish(
-        DayViewModel day)
+    private async Task CreateSideDish(DayViewModel day)
     {
-        if (string.IsNullOrWhiteSpace(
-                day.NewSideDishName))
-        {
-            return;
-        }
-
+        if (saving || string.IsNullOrWhiteSpace(day.NewSideDishName)) return;
+        saving = true;
         errorMessage = null;
 
         try
@@ -448,11 +522,10 @@ else
         }
         catch (Exception ex)
         {
-            errorMessage =
-                $"Die Beilage konnte nicht angelegt werden: {ex.Message}";
+            errorMessage = $"Die Beilage konnte nicht angelegt werden: {ex.Message}";
         }
+        finally { saving = false; }
     }
-
 
     private void MealChanged(
         DayViewModel day)
@@ -481,6 +554,10 @@ else
     private async Task LoadPlan()
     {
         loading = true;
+        selectedDay = null;
+        confirmDiscard = false;
+        plan = null;
+        days.Clear();
 
         errorMessage = null;
         successMessage = null;
@@ -525,6 +602,8 @@ else
 
     private async Task CreatePlan()
     {
+        if (saving || loading) return;
+        saving = true;
         errorMessage = null;
         successMessage = null;
 
@@ -553,15 +632,15 @@ else
 
             await LoadPlan();
 
-            successMessage =
-                $"KW {calendarWeek} / {year} wurde angelegt.";
+            if (errorMessage is null)
+                successMessage = $"KW {calendarWeek} / {year} wurde angelegt."; 
         }
         catch (Exception ex)
         {
             errorMessage = ex.Message;
         }
+        finally { saving = false; }
     }
-
 
     private void BuildDays()
     {
@@ -697,8 +776,8 @@ else
 
             await LoadPlan();
 
-            successMessage =
-                "Die Woche wurde erfolgreich gespeichert.";
+            if (errorMessage is null)
+                successMessage = "Die Woche wurde erfolgreich gespeichert."; 
         }
         catch (Exception ex)
         {
