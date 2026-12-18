@@ -1,4 +1,11 @@
 using System.Net.Http.Json;
+using FamilyHub.Import;
+
+if (args.Length > 0 && args[0] == "--legacy-family-ownership")
+{
+    Environment.ExitCode = await LegacyFamilyOwnershipCommand.RunAsync(args.Skip(1).ToArray());
+    return;
+}
 
 const string apiBaseUrl = "http://localhost:5005";
 

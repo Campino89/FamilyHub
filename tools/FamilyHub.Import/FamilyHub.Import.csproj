@@ -4,4 +4,7 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../../src/FamilyHub.Infrastructure/FamilyHub.Infrastructure.csproj" />
+  </ItemGroup>
 </Project>
