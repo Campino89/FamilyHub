@@ -1,0 +1,29 @@
+@base = https://localhost:7089
+@email = familyhub-test@example.test
+@password = insert-a-unique-local-test-passphrase
+@accessToken = REPLACE_WITH_ACCESS_TOKEN
+@refreshToken = REPLACE_WITH_REFRESH_TOKEN
+
+### Register a local test account
+POST {{base}}/api/auth/register
+Content-Type: application/json
+
+{"email":"{{email}}","password":"{{password}}"}
+
+### Open the confirmation link from the local API console before login.
+
+### Login (opaque Identity bearer token, not JWT)
+POST {{base}}/api/auth/login?useCookies=false
+Content-Type: application/json
+
+{"email":"{{email}}","password":"{{password}}"}
+
+### Read authenticated account details
+GET {{base}}/api/auth/manage/info
+Authorization: Bearer {{accessToken}}
+
+### Refresh
+POST {{base}}/api/auth/refresh
+Content-Type: application/json
+
+{"refreshToken":"{{refreshToken}}"}

@@ -1,6 +1,8 @@
 using FamilyHub.Application.Shopping;
 using FamilyHub.Infrastructure.Data;
 using FamilyHub.Infrastructure.Identity;
+using FamilyHub.Api.Identity;
+using Microsoft.AspNetCore.Identity;
 using FamilyHub.Infrastructure.Shopping;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,7 +20,15 @@ builder.Services.AddScoped<IShoppingListRepository, ShoppingListRepository>();
 builder.Services.AddScoped<IWeeklyMealPlanReader, WeeklyMealPlanReader>();
 builder.Services.AddScoped<ShoppingListService>();
 
-builder.Services.AddFamilyHubIdentity();
+builder.Services.AddIdentityApiEndpoints<ApplicationUser>(
+        FamilyHub.Infrastructure.Identity.IdentityServiceCollectionExtensions.ConfigureOptions)
+    .AddRoles<IdentityRole<Guid>>()
+    .AddEntityFrameworkStores<FamilyHubDbContext>();
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSingleton<IEmailSender<ApplicationUser>, DevelopmentIdentityEmailSender>();
+}
 
 builder.Services.AddOpenApi();
 
@@ -30,15 +40,37 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+// Development authentication endpoints accept HTTPS only.
+// Reject plaintext auth requests before reading the credential payload.
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api/auth") && !context.Request.IsHttps)
+    {
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+        await context.Response.WriteAsync("HTTPS is required for authentication.");
+        return;
+    }
 
+    await next();
+});
+
+app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 
+
 app.MapControllers();
+
+// Never expose the development email sender or identity endpoints in Production.
+if (app.Environment.IsDevelopment())
+{
+    app.MapGroup("/api/auth").MapIdentityApi<ApplicationUser>();
+}
 
 app.Run();
 
 // Expose the entry point for WebApplicationFactory tests.
 public partial class Program { }
+
 
 
