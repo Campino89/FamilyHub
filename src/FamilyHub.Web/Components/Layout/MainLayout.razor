@@ -1,4 +1,5 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
@@ -50,6 +51,21 @@
                     </NavLink>
                 </li>
 
+                <AuthorizeView>
+                    <Authorized Context="auth">
+                        <li class="nav-item">
+                            <span class="navbar-text px-lg-2">@auth.User.Identity?.Name</span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/account/logout" data-enhance-nav="false">Abmelden</a>
+                        </li>
+                    </Authorized>
+                    <NotAuthorized>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/account/login" data-enhance-nav="false">Anmelden</a>
+                        </li>
+                    </NotAuthorized>
+                </AuthorizeView>
             </ul>
         </div>
     </div>

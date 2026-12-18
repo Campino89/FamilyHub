@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [switch]$UpdateDatabase,
     [switch]$NoBrowser,
@@ -11,8 +11,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $root = $PSScriptRoot
-$apiUrl = 'http://localhost:5005/api/meals'
-$webUrl = 'http://localhost:5075/mealplans'
+$apiUrl = 'https://localhost:7089/api/meals'
+$webUrl = 'https://localhost:7084/mealplans'
 
 function Invoke-Native {
     param([string]$Command, [string[]]$Arguments)
@@ -89,7 +89,7 @@ function Start-FamilyHubProject {
     }
 
     Write-Host "Starte $Name in separater Konsole..." -ForegroundColor Cyan
-    $command = "dotnet run --project $ProjectPath --launch-profile http"
+    $command = "dotnet run --project $ProjectPath --launch-profile https"
     Start-Process -FilePath 'powershell.exe' -WorkingDirectory $root -ArgumentList @('-NoProfile', '-NoExit', '-Command', $command)
     Wait-UntilReady -Name $Name -Check { Test-HttpReady -Url $Url }
 }
@@ -130,8 +130,8 @@ try {
             '--project','src/FamilyHub.Infrastructure','--startup-project','src/FamilyHub.Api')
     }
 
-    Start-FamilyHubProject -Name 'FamilyHub.Api' -ProjectPath 'src/FamilyHub.Api' -Url $apiUrl -Port 5005
-    Start-FamilyHubProject -Name 'FamilyHub.Web' -ProjectPath 'src/FamilyHub.Web' -Url $webUrl -Port 5075
+    Start-FamilyHubProject -Name 'FamilyHub.Api' -ProjectPath 'src/FamilyHub.Api' -Url $apiUrl -Port 7089
+    Start-FamilyHubProject -Name 'FamilyHub.Web' -ProjectPath 'src/FamilyHub.Web' -Url $webUrl -Port 7084
 
     Write-Host ''
     Write-Host 'FamilyHub erfolgreich gestartet!' -ForegroundColor Green

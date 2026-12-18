@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] – FamilyHub</title>
+    <link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="/mealplans">FamilyHub</a>
+        </div>
+    </nav>
+    <main class="container">
+        <div class="mx-auto" style="max-width: 460px">
+            @RenderBody()
+        </div>
+    </main>
+</body>
+</html>
