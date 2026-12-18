@@ -1,8 +1,9 @@
-﻿using System.Globalization;
+using FamilyHub.Domain.Families;
+using System.Globalization;
 
 namespace FamilyHub.Domain.Meals;
 
-public class WeeklyMealPlan
+public class WeeklyMealPlan : IFamilyOwned
 {
     private readonly List<MealPlanEntry> _entries = new();
 
@@ -24,6 +25,10 @@ public class WeeklyMealPlan
     }
 
     public Guid Id { get; private set; }
+
+    public Guid? FamilyId { get; private set; }
+
+    public void AssignFamily(Guid familyId) => FamilyId = FamilyOwnership.Assign(FamilyId, familyId);
 
     public int Year { get; private set; }
 

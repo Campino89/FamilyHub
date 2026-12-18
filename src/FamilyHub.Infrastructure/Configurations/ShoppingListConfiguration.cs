@@ -1,4 +1,5 @@
-﻿using FamilyHub.Domain.Shopping;
+using FamilyHub.Domain.Families;
+using FamilyHub.Domain.Shopping;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -13,6 +14,11 @@ public class ShoppingListConfiguration
         builder.ToTable("ShoppingLists");
 
         builder.HasKey(x => x.Id);
+
+        builder.HasOne<Family>()
+            .WithMany()
+            .HasForeignKey(x => x.FamilyId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(x => x.Year)
             .IsRequired();

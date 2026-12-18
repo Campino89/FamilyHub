@@ -101,12 +101,17 @@ namespace FamilyHub.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("FamilyId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FamilyId");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -120,12 +125,17 @@ namespace FamilyHub.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("FamilyId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FamilyId");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -163,12 +173,17 @@ namespace FamilyHub.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("FamilyId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FamilyId");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -185,10 +200,15 @@ namespace FamilyHub.Infrastructure.Data.Migrations
                     b.Property<int>("CalendarWeek")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("FamilyId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Year")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FamilyId");
 
                     b.HasIndex("Year", "CalendarWeek")
                         .IsUnique();
@@ -205,10 +225,15 @@ namespace FamilyHub.Infrastructure.Data.Migrations
                     b.Property<int>("CalendarWeek")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("FamilyId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Year")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FamilyId");
 
                     b.HasIndex("Year", "CalendarWeek")
                         .IsUnique();
@@ -489,6 +514,22 @@ namespace FamilyHub.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("FamilyHub.Domain.Meals.Meal", b =>
+                {
+                    b.HasOne("FamilyHub.Domain.Families.Family", null)
+                        .WithMany()
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("FamilyHub.Domain.Meals.MealComponent", b =>
+                {
+                    b.HasOne("FamilyHub.Domain.Families.Family", null)
+                        .WithMany()
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("FamilyHub.Domain.Meals.MealPlanEntry", b =>
                 {
                     b.HasOne("FamilyHub.Domain.Meals.Meal", "Meal")
@@ -504,6 +545,30 @@ namespace FamilyHub.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Meal");
+                });
+
+            modelBuilder.Entity("FamilyHub.Domain.Meals.SideDish", b =>
+                {
+                    b.HasOne("FamilyHub.Domain.Families.Family", null)
+                        .WithMany()
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("FamilyHub.Domain.Meals.WeeklyMealPlan", b =>
+                {
+                    b.HasOne("FamilyHub.Domain.Families.Family", null)
+                        .WithMany()
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("FamilyHub.Domain.Shopping.ShoppingList", b =>
+                {
+                    b.HasOne("FamilyHub.Domain.Families.Family", null)
+                        .WithMany()
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("FamilyHub.Domain.Shopping.ShoppingListItem", b =>

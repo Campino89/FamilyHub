@@ -1,4 +1,5 @@
-﻿using FamilyHub.Domain.Meals;
+using FamilyHub.Domain.Families;
+using FamilyHub.Domain.Meals;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -11,6 +12,11 @@ public class SideDishConfiguration : IEntityTypeConfiguration<SideDish>
         builder.ToTable("SideDishes");
 
         builder.HasKey(x => x.Id);
+
+        builder.HasOne<Family>()
+            .WithMany()
+            .HasForeignKey(x => x.FamilyId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(x => x.Name)
             .IsRequired()

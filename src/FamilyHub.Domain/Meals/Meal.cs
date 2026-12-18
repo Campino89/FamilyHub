@@ -1,10 +1,11 @@
-﻿using System;
+using FamilyHub.Domain.Families;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace FamilyHub.Domain.Meals
 {
-    public class Meal
+    public class Meal : IFamilyOwned
     {
         private Meal()
         {
@@ -22,6 +23,10 @@ namespace FamilyHub.Domain.Meals
         }
 
         public Guid Id { get; private set; }
+
+        public Guid? FamilyId { get; private set; }
+
+        public void AssignFamily(Guid familyId) => FamilyId = FamilyOwnership.Assign(FamilyId, familyId);
 
         public string Name { get; private set; } = string.Empty;
 

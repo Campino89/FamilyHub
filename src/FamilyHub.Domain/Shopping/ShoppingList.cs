@@ -1,6 +1,7 @@
-﻿namespace FamilyHub.Domain.Shopping;
+using FamilyHub.Domain.Families;
+namespace FamilyHub.Domain.Shopping;
 
-public class ShoppingList
+public class ShoppingList : IFamilyOwned
 {
     private readonly List<ShoppingListItem> _items = new();
 
@@ -24,6 +25,10 @@ public class ShoppingList
     }
 
     public Guid Id { get; private set; }
+
+    public Guid? FamilyId { get; private set; }
+
+    public void AssignFamily(Guid familyId) => FamilyId = FamilyOwnership.Assign(FamilyId, familyId);
 
     public int Year { get; private set; }
 
