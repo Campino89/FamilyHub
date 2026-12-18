@@ -17,7 +17,7 @@ public sealed class LoginModel(
 
     public IActionResult OnGet() => !environment.IsDevelopment()
         ? NotFound()
-        : User.Identity?.IsAuthenticated == true ? Redirect("/mealplans") : Page();
+        : User.Identity?.IsAuthenticated == true ? Redirect("/families") : Page();
 
     public async Task<IActionResult> OnPostAsync()
     {
@@ -61,7 +61,7 @@ public sealed class LoginModel(
                 throw;
             }
 
-            return Redirect("/mealplans");
+            return Redirect("/families");
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException or System.Text.Json.JsonException)
         {

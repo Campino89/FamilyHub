@@ -1,12 +1,16 @@
-﻿@page "/mealplans"
+@page "/mealplans"
 @rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using FamilyHub.Web.Services.Families
+@attribute [Authorize]
 
 @using System.Globalization
 @using System.Net
 @using System.Net.Http.Json
-@inject IHttpClientFactory HttpClientFactory
+@inject IFamilyDataClientFactory FamilyClient
 
 <h2>Wochenplan</h2>
+<a href="/families" data-enhance-nav="false" class="btn btn-link px-0 mb-2">Familie auswählen / wechseln</a>
 
 <div class="row g-3 align-items-end mb-4">
     <div class="col-auto">
@@ -299,10 +303,7 @@ else
     }
 
 
-    private HttpClient CreateClient()
-    {
-        return HttpClientFactory.CreateClient("FamilyHubApi");
-    }
+    private Task<HttpClient> CreateClientAsync() => FamilyClient.CreateAsync();
 
 
     // ---------------------------------------------------------
@@ -313,7 +314,7 @@ else
     {
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             meals =
                 await client.GetFromJsonAsync<List<MealDto>>(
@@ -336,7 +337,7 @@ else
     {
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             sideDishes =
                 await client.GetFromJsonAsync<List<SideDishDto>>(
@@ -422,7 +423,7 @@ else
 
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             var response =
                 await client.PostAsJsonAsync(
@@ -498,7 +499,7 @@ else
 
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             var response =
                 await client.GetAsync(
@@ -541,7 +542,7 @@ else
 
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             var response =
                 await client.PostAsJsonAsync(
@@ -623,7 +624,7 @@ else
 
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             // -------------------------------------------------
             // 1. Gerichte der Woche speichern

@@ -1,5 +1,8 @@
 @page "/shopping"
 @rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using FamilyHub.Web.Services.Families
+@attribute [Authorize]
 @using System.Globalization
 @using FamilyHub.Web.Services
 @inject ShoppingListApiClient Api
@@ -8,6 +11,7 @@
 <PageTitle>Einkaufsliste</PageTitle>
 
 <h2>Einkaufsliste</h2>
+<a href="/families" data-enhance-nav="false" class="btn btn-link px-0 mb-2">Familie auswählen / wechseln</a>
 
 <div class="card mb-3">
     <div class="card-body">
@@ -169,6 +173,11 @@ else if (!busy && errorMessage is null)
         try
         {
             await action();
+        }
+        catch (FamilyDataContextException ex)
+        {
+            list = null;
+            errorMessage = ex.Message;
         }
         catch (ShoppingListApiException ex)
         {

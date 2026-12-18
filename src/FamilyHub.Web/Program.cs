@@ -9,11 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddHttpClient("FamilyHubApi", client =>
-{
-    client.BaseAddress = new Uri(
-        builder.Configuration["ApiBaseUrl"]!);
-});
+
 
 builder.Services.AddScoped<ShoppingListApiClient>();
 
@@ -21,6 +17,7 @@ builder.Services.AddFamilyHubWebAuthentication(builder.Configuration);
 builder.Services.AddScoped<FamilyApiClient>();
 builder.Services.AddScoped<InvitationApiClient>();
 builder.Services.AddSingleton<ActiveFamilySelectionStore>();
+builder.Services.AddScoped<IFamilyDataClientFactory, FamilyDataClientFactory>();
 
 var app = builder.Build();
 
@@ -40,6 +37,7 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapRazorPages();
+app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

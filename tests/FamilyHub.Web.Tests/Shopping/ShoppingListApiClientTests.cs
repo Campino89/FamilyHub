@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using FamilyHub.Web.Services;
+using FamilyHub.Web.Services.Families;
 
 namespace FamilyHub.Web.Tests.Shopping;
 
@@ -103,15 +104,15 @@ public sealed class ShoppingListApiClientTests
         new(new FakeFactory(respond));
 
     private sealed class FakeFactory(Func<HttpRequestMessage, string, HttpResponseMessage> respond)
-        : IHttpClientFactory
+        : IFamilyDataClientFactory
     {
-        public HttpClient CreateClient(string name)
+        public Task<HttpClient> CreateAsync()
         {
-            Assert.Equal("FamilyHubApi", name);
-            return new HttpClient(new FakeHandler(respond))
+             // Client is created via IFamilyDataClientFactory.
+            return Task.FromResult(new HttpClient(new FakeHandler(respond))
             {
-                BaseAddress = new Uri("http://localhost:5005")
-            };
+                BaseAddress = new Uri("https://localhost:7089")
+            });
         }
     }
 

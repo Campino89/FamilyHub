@@ -1,14 +1,15 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using FamilyHub.Web.Services.Families;
 
 namespace FamilyHub.Web.Services;
 
-public sealed class ShoppingListApiClient(IHttpClientFactory factory)
+public sealed class ShoppingListApiClient(IFamilyDataClientFactory factory)
 {
     public async Task<ShoppingListDto?> GetAsync(int year, int week)
     {
-        using var client = factory.CreateClient("FamilyHubApi");
+        using var client = await factory.CreateAsync();
         using var response = await client.GetAsync(Path(year, week));
         if (response.StatusCode == HttpStatusCode.NotFound)
             return null;
@@ -18,7 +19,7 @@ public sealed class ShoppingListApiClient(IHttpClientFactory factory)
 
     public async Task<ShoppingListDto> GenerateAsync(int year, int week)
     {
-        using var client = factory.CreateClient("FamilyHubApi");
+        using var client = await factory.CreateAsync();
         using var response = await client.PostAsync(Path(year, week) + "/generate", null);
         if (response.StatusCode == HttpStatusCode.NotFound)
             throw new ShoppingListApiException("Für diese Woche gibt es noch keinen Wochenplan.");
@@ -28,14 +29,14 @@ public sealed class ShoppingListApiClient(IHttpClientFactory factory)
 
     public async Task<ShoppingListDto> AddItemAsync(int year, int week, string name)
     {
-        using var client = factory.CreateClient("FamilyHubApi");
+        using var client = await factory.CreateAsync();
         using var response = await client.PostAsJsonAsync(Path(year, week) + "/items", new { name });
         return await ReadListAsync(response);
     }
 
     public async Task<ShoppingListDto> SetCompletedAsync(int year, int week, Guid id, bool isCompleted)
     {
-        using var client = factory.CreateClient("FamilyHubApi");
+        using var client = await factory.CreateAsync();
         using var response = await client.PutAsJsonAsync(Path(year, week) + $"/items/{id}",
             new { isCompleted });
         return await ReadListAsync(response);
@@ -43,7 +44,7 @@ public sealed class ShoppingListApiClient(IHttpClientFactory factory)
 
     public async Task DeleteItemAsync(int year, int week, Guid id)
     {
-        using var client = factory.CreateClient("FamilyHubApi");
+        using var client = await factory.CreateAsync();
         using var response = await client.DeleteAsync(Path(year, week) + $"/items/{id}");
         await EnsureSuccessAsync(response);
     }

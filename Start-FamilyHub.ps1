@@ -11,8 +11,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $root = $PSScriptRoot
-$apiUrl = 'https://localhost:7089/api/meals'
-$webUrl = 'https://localhost:7084/mealplans'
+$apiUrl = 'https://localhost:7089/health'
+$webUrl = 'https://localhost:7084/account/login'
+$webReadyUrl = 'https://localhost:7084/health'
 
 function Invoke-Native {
     param([string]$Command, [string[]]$Arguments)
@@ -131,7 +132,7 @@ try {
     }
 
     Start-FamilyHubProject -Name 'FamilyHub.Api' -ProjectPath 'src/FamilyHub.Api' -Url $apiUrl -Port 7089
-    Start-FamilyHubProject -Name 'FamilyHub.Web' -ProjectPath 'src/FamilyHub.Web' -Url $webUrl -Port 7084
+    Start-FamilyHubProject -Name 'FamilyHub.Web' -ProjectPath 'src/FamilyHub.Web' -Url $webReadyUrl -Port 7084
 
     Write-Host ''
     Write-Host 'FamilyHub erfolgreich gestartet!' -ForegroundColor Green

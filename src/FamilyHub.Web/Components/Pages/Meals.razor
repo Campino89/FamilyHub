@@ -1,10 +1,14 @@
-﻿@page "/meals"
+@page "/meals"
 @rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using FamilyHub.Web.Services.Families
+@attribute [Authorize]
 
 @using System.Net.Http.Json
-@inject IHttpClientFactory HttpClientFactory
+@inject IFamilyDataClientFactory FamilyClient
 
 <h3>Gerichte</h3>
+<a href="/families" data-enhance-nav="false" class="btn btn-link px-0 mb-2">Familie auswählen / wechseln</a>
 
 <div class="mb-3">
     <input class="form-control"
@@ -200,10 +204,7 @@ else
     }
 
 
-    private HttpClient CreateClient()
-    {
-        return HttpClientFactory.CreateClient("FamilyHubApi");
-    }
+    private Task<HttpClient> CreateClientAsync() => FamilyClient.CreateAsync();
 
 
     // ---------------------------------------------------------
@@ -216,7 +217,7 @@ else
 
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             meals = await client.GetFromJsonAsync<List<MealDto>>(
                 "/api/meals");
@@ -239,7 +240,7 @@ else
 
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             var response = await client.PostAsJsonAsync(
                 "/api/meals",
@@ -267,7 +268,7 @@ else
 
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             var response = await client.DeleteAsync(
                 $"/api/meals/{id}");
@@ -300,7 +301,7 @@ else
     {
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             mealComponents =
                 await client.GetFromJsonAsync<List<MealComponentDto>>(
@@ -331,7 +332,7 @@ else
 
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             var components =
                 await client.GetFromJsonAsync<List<MealComponentDto>>(
@@ -367,7 +368,7 @@ else
 
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             var response = await client.PostAsJsonAsync(
                 "/api/mealcomponents",
@@ -437,7 +438,7 @@ else
 
         try
         {
-            var client = CreateClient();
+            using var client = await CreateClientAsync();
 
             var response = await client.PutAsJsonAsync(
                 $"/api/meals/{mealId}/components",
