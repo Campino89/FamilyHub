@@ -1,5 +1,6 @@
 ﻿using FamilyHub.Domain.Meals;
 using Microsoft.EntityFrameworkCore;
+using FamilyHub.Domain.Shopping;
 
 namespace FamilyHub.Infrastructure.Data;
 
@@ -26,6 +27,10 @@ public class FamilyHubDbContext : DbContext
     public DbSet<MealComponent> MealComponents => Set<MealComponent>();
 
     public DbSet<SideDish> SideDishes => Set<SideDish>();
+
+    public DbSet<ShoppingList> ShoppingLists => Set<ShoppingList>();
+
+    public DbSet<ShoppingListItem> ShoppingListItems => Set<ShoppingListItem>();
 
     protected override void OnConfiguring(
         DbContextOptionsBuilder optionsBuilder)

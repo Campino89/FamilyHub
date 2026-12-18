@@ -1,6 +1,6 @@
 ﻿using FamilyHub.Domain.Meals;
 
-namespace FamilyHub.Domain.SideDishTests;
+namespace FamilyHub.Domain.Tests.SideDishTests;
 
 public class SideDishTests
 {
