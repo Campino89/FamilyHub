@@ -12,24 +12,24 @@
 <h2>Wochenplan</h2>
 <a href="/families" data-enhance-nav="false" class="btn btn-link px-0 mb-2">Familie auswählen / wechseln</a>
 
-<div class="row g-3 align-items-end mb-4">
-    <div class="col-auto">
-        <label class="form-label">Jahr</label>
-        <input class="form-control"
+<div class="fh-week-inputs">
+    <div >
+        <label class="form-label" for="week-year">Jahr</label>
+        <input id="week-year" class="form-control"
                type="number"
                @bind="year" />
     </div>
 
-    <div class="col-auto">
-        <label class="form-label">Kalenderwoche</label>
-        <input class="form-control"
+    <div >
+        <label class="form-label" for="week-number">Kalenderwoche</label>
+        <input id="week-number" class="form-control"
                type="number"
                min="1"
                max="53"
                @bind="calendarWeek" />
     </div>
 
-    <div class="col-auto">
+    <div class="fh-week-load">
         <button class="btn btn-primary"
                 @onclick="LoadPlan">
             Wochenplan laden
@@ -68,7 +68,7 @@ else if (plan is null)
 }
 else
 {
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="fh-week-toolbar">
         <h4 class="mb-0">
             KW @plan.CalendarWeek / @plan.Year
         </h4>
@@ -87,31 +87,21 @@ else
         </button>
     </div>
 
-    <div class="table-responsive">
-        <table class="table table-bordered align-middle">
-            <thead>
-                <tr>
-                    <th style="width: 200px;">Tag</th>
-                    <th>Gericht und Beilagen</th>
-                </tr>
-            </thead>
-
-            <tbody>
+    <div class="fh-week-grid">
                 @foreach (var day in days)
                 {
-                    <tr>
-                        <td class="align-top">
+                    <article class="fh-day-card" @key="day.Date">
+                        <header class="fh-day-header">
                             <strong>@GetDayName(day.Date)</strong>
 
-                            <br />
+                            
 
                             <small class="text-muted">
                                 @day.Date.ToString("dd.MM.yyyy")
                             </small>
-                        </td>
-
-                        <td>
-                            <select class="form-select"
+                        </header>
+                        <div>
+                            <select class="form-select" aria-label="Gericht für @GetDayName(day.Date)"
                                     @bind="day.SelectedMealId"
                                     @bind:after="() => MealChanged(day)">
 
@@ -247,14 +237,12 @@ else
 
                                 </div>
                             }
-                        </td>
-                    </tr>
+                        </div>
+                    </article>
                 }
-            </tbody>
-        </table>
     </div>
 
-    <div class="d-flex justify-content-end mt-3">
+    <div class="fh-week-save">
         <button class="btn btn-success"
                 disabled="@saving"
                 @onclick="SaveWeek">

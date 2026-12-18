@@ -10,16 +10,15 @@
 <h3>Gerichte</h3>
 <a href="/families" data-enhance-nav="false" class="btn btn-link px-0 mb-2">Familie auswählen / wechseln</a>
 
-<div class="mb-3">
-    <input class="form-control"
-           @bind="newMealName"
-           placeholder="Neues Gericht" />
+<div class="fh-meal-add">
+    <label class="form-label" for="new-meal">Neues Gericht</label>
+    <input id="new-meal" class="form-control" @bind="newMealName" placeholder="z. B. Lasagne" />
+    <button class="btn btn-primary" @onclick="CreateMeal">Gericht hinzufügen</button>
 </div>
-
-<button class="btn btn-primary mb-3"
-        @onclick="CreateMeal">
-    Gericht hinzufügen
-</button>
+<div class="fh-search">
+    <label class="form-label" for="meal-search">Gerichte suchen</label>
+    <input id="meal-search" type="search" class="form-control" @bind="mealSearch" @bind:event="oninput" placeholder="Gericht suchen" />
+</div>
 
 @if (!string.IsNullOrWhiteSpace(errorMessage))
 {
@@ -36,17 +35,20 @@ else if (meals.Count == 0)
 {
     <p>Noch keine Gerichte vorhanden.</p>
 }
+else if (!FilteredMeals.Any())
+{
+    <p>Keine passenden Gerichte gefunden.</p>
+}
 else
 {
-    <ul class="list-group">
-        @foreach (var meal in meals)
+    <ul class="list-group fh-meal-list">
+        @foreach (var meal in FilteredMeals)
         {
             <li class="list-group-item">
 
-                <div class="d-flex justify-content-between align-items-center">
-                    <span>@meal.Name</span>
-
-                    <div>
+                <div class="fh-meal-row">
+                    <span class="fh-meal-name">@meal.Name</span>
+                    <div class="fh-meal-actions">
                         <button class="btn btn-outline-primary btn-sm me-2"
                                 @onclick="() => EditComponents(meal.Id)">
                             Bestandteile
@@ -181,6 +183,10 @@ else
 
 @code {
     private List<MealDto>? meals;
+    private string mealSearch = string.Empty;
+    private IEnumerable<MealDto> FilteredMeals => (meals ?? new List<MealDto>())
+        .Where(x => x.Name.Contains(mealSearch.Trim(), StringComparison.CurrentCultureIgnoreCase))
+        .OrderBy(x => x.Name);
 
     private List<MealComponentDto>? mealComponents;
 

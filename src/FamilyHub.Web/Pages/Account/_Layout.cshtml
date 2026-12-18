@@ -2,18 +2,42 @@
 <html lang="de">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f7f3" />
     <title>@ViewData["Title"] – FamilyHub</title>
     <link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/familyhub.css" />
 </head>
-<body>
-    <nav class="navbar navbar-dark bg-dark mb-4">
-        <div class="container">
-            <a class="navbar-brand" href="/mealplans">FamilyHub</a>
+<body class="fh-ui">
+    <header class="fh-header">
+        <div class="fh-header-inner">
+            <a class="fh-brand" href="/mealplans">Family<span>Hub</span></a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <nav class="fh-nav" aria-label="Hauptnavigation">
+                    <a class="fh-nav-item" href="/mealplans">Wochenplan</a>
+                    <a class="fh-nav-item" href="/meals">Gerichte</a>
+                    <a class="fh-nav-item" href="/shopping">Einkauf</a>
+                    <a class="fh-nav-item @(Context.Request.Path.StartsWithSegments("/families") ? "active" : "")"
+                       href="/families">Familien</a>
+                </nav>
+                <details class="fh-account">
+                    <summary>Konto</summary>
+                    <div class="fh-account-menu">
+                        <span class="fh-account-email">@User.Identity.Name</span>
+                        <a href="/families">Meine Familien</a>
+                        <a href="/account/logout">Abmelden</a>
+                    </div>
+                </details>
+            }
+            else
+            {
+                <a class="btn btn-outline-primary" href="/account/login">Anmelden</a>
+            }
         </div>
-    </nav>
-    <main class="container">
-        <div class="mx-auto" style="max-width: 460px">
+    </header>
+    <main class="fh-main fh-auth-main">
+        <div class="@(Context.Request.Path.StartsWithSegments("/families") ? "fh-family-panel" : "fh-auth-panel")">
             @RenderBody()
         </div>
     </main>

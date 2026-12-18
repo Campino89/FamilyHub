@@ -1,79 +1,32 @@
 @inherits LayoutComponentBase
 @using Microsoft.AspNetCore.Components.Authorization
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand" href="/">
-            FamilyHub
-        </a>
-
-        <button class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#familyHubNavbar"
-                aria-controls="familyHubNavbar"
-                aria-expanded="false"
-                aria-label="Navigation öffnen">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse"
-             id="familyHubNavbar">
-
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-
-                <li class="nav-item">
-                    <NavLink class="nav-link"
-                             href="/"
-                             Match="NavLinkMatch.All">
-                        Start
-                    </NavLink>
-                </li>
-
-                <li class="nav-item">
-                    <NavLink class="nav-link"
-                             href="/meals">
-                        Gerichte
-                    </NavLink>
-                </li>
-
-                <li class="nav-item">
-                    <NavLink class="nav-link"
-                             href="/mealplans">
-                        Wochenplan
-                    </NavLink>
-                </li>
-
-                <li class="nav-item">
-                    <NavLink class="nav-link"
-                             href="/shopping">
-                        Einkaufsliste
-                    </NavLink>
-                </li>
-
-                <AuthorizeView>
-                    <Authorized Context="auth">
-                        <li class="nav-item">
-                            <a class="nav-link" href="/families" data-enhance-nav="false">Meine Familien</a>
-                        </li>
-                        <li class="nav-item">
-                            <span class="navbar-text px-lg-2">@auth.User.Identity?.Name</span>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/account/logout" data-enhance-nav="false">Abmelden</a>
-                        </li>
-                    </Authorized>
-                    <NotAuthorized>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/account/login" data-enhance-nav="false">Anmelden</a>
-                        </li>
-                    </NotAuthorized>
-                </AuthorizeView>
-            </ul>
-        </div>
+<header class="fh-header">
+    <div class="fh-header-inner">
+        <a class="fh-brand" href="/mealplans">Family<span>Hub</span></a>
+        <AuthorizeView>
+            <Authorized Context="auth">
+                <nav class="fh-nav" aria-label="Hauptnavigation">
+                    <NavLink class="fh-nav-item" href="/mealplans" Match="NavLinkMatch.All">Wochenplan</NavLink>
+                    <NavLink class="fh-nav-item" href="/meals" Match="NavLinkMatch.All">Gerichte</NavLink>
+                    <NavLink class="fh-nav-item" href="/shopping" Match="NavLinkMatch.All">Einkauf</NavLink>
+                    <a class="fh-nav-item" href="/families" data-enhance-nav="false">Familien</a>
+                </nav>
+                <details class="fh-account">
+                    <summary>Konto</summary>
+                    <div class="fh-account-menu">
+                        <span class="fh-account-email">@auth.User.Identity?.Name</span>
+                        <a href="/families" data-enhance-nav="false">Meine Familien</a>
+                        <a href="/account/logout" data-enhance-nav="false">Abmelden</a>
+                    </div>
+                </details>
+            </Authorized>
+            <NotAuthorized>
+                <a class="btn btn-primary" href="/account/login" data-enhance-nav="false">Anmelden</a>
+            </NotAuthorized>
+        </AuthorizeView>
     </div>
-</nav>
-
-<main class="container mt-4">
+</header>
+<main class="fh-main">
     @Body
 </main>
