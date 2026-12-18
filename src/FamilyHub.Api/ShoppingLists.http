@@ -1,0 +1,31 @@
+@base = https://localhost:7089
+@year = 2026
+@week = 40
+@itemId = REPLACE_WITH_ITEM_ID
+
+### Get
+GET {{base}}/api/shoppinglists/{{year}}/{{week}}
+
+### Generate / synchronize (requires an existing meal plan)
+POST {{base}}/api/shoppinglists/{{year}}/{{week}}/generate
+
+### Add manually (also creates a list)
+POST {{base}}/api/shoppinglists/{{year}}/{{week}}/items
+Content-Type: application/json
+
+{"name":"Milch"}
+
+### Complete
+PUT {{base}}/api/shoppinglists/{{year}}/{{week}}/items/{{itemId}}
+Content-Type: application/json
+
+{"isCompleted":true}
+
+### Reopen
+PUT {{base}}/api/shoppinglists/{{year}}/{{week}}/items/{{itemId}}
+Content-Type: application/json
+
+{"isCompleted":false}
+
+### Delete
+DELETE {{base}}/api/shoppinglists/{{year}}/{{week}}/items/{{itemId}}

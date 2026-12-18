@@ -6,6 +6,7 @@
   <Project Path="src/FamilyHub.Web/FamilyHub.Web.csproj" Id="3f15da76-61c3-4685-9ade-34d3aa83a49c" />
   <Project Path="src/FamilyHub.Application/FamilyHub.Application.csproj" />
   <Project Path="src/FamilyHub.Domain/FamilyHub.Domain.csproj" />
+  <Project Path="tests/FamilyHub.Api.Tests/FamilyHub.Api.Tests.csproj" />
   <Project Path="tests/FamilyHub.Application.Tests/FamilyHub.Application.Tests.csproj" />
   <Project Path="tests/FamilyHub.Domain.Tests/FamilyHub.Domain.Tests.csproj" />
 </Solution>

@@ -1,4 +1,6 @@
+using FamilyHub.Application.Shopping;
 using FamilyHub.Infrastructure.Data;
+using FamilyHub.Infrastructure.Shopping;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +12,10 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<FamilyHubDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<IShoppingListRepository, ShoppingListRepository>();
+builder.Services.AddScoped<IWeeklyMealPlanReader, WeeklyMealPlanReader>();
+builder.Services.AddScoped<ShoppingListService>();
 
 builder.Services.AddOpenApi();
 
@@ -28,3 +34,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Expose the entry point for WebApplicationFactory tests.
+public partial class Program { }
+
