@@ -22,6 +22,41 @@ namespace FamilyHub.Infrastructure.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("FamilyHub.Domain.Families.Family", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Families", (string)null);
+                });
+
+            modelBuilder.Entity("FamilyHub.Domain.Families.FamilyMember", b =>
+                {
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("FamilyId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("FamilyMembers", (string)null);
+                });
+
             modelBuilder.Entity("FamilyHub.Domain.Meals.Meal", b =>
                 {
                     b.Property<Guid>("Id")
@@ -202,6 +237,15 @@ namespace FamilyHub.Infrastructure.Data.Migrations
                     b.ToTable("MealPlanEntrySideDishes", (string)null);
                 });
 
+            modelBuilder.Entity("FamilyHub.Domain.Families.FamilyMember", b =>
+                {
+                    b.HasOne("FamilyHub.Domain.Families.Family", null)
+                        .WithMany("Members")
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("FamilyHub.Domain.Meals.MealPlanEntry", b =>
                 {
                     b.HasOne("FamilyHub.Domain.Meals.Meal", "Meal")
@@ -256,6 +300,11 @@ namespace FamilyHub.Infrastructure.Data.Migrations
                         .HasForeignKey("SideDishesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("FamilyHub.Domain.Families.Family", b =>
+                {
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("FamilyHub.Domain.Meals.WeeklyMealPlan", b =>
