@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Json;
 
 const string apiBaseUrl = "http://localhost:5005";
 
@@ -7,7 +7,7 @@ if (args.Length == 0)
     Console.WriteLine("Bitte eine CSV-Datei angeben.");
     Console.WriteLine();
     Console.WriteLine("Beispiel:");
-    Console.WriteLine(@"dotnet run --project FamilyHub.Import -- gerichte.csv");
+    Console.WriteLine(@"dotnet run --project tools/FamilyHub.Import -- tools/FamilyHub.Import/gerichte.csv");
 
     return;
 }
