@@ -20,6 +20,7 @@ public static class FamilyEndpoints
         group.MapGet("", ListAsync);
         group.MapGet("/{id:guid}", GetAsync);
         group.MapPost("", CreateAsync);
+        group.MapInvitationEndpoints();
     }
 
     private static async Task<IResult> ListAsync(ClaimsPrincipal principal,

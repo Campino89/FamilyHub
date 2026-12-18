@@ -37,6 +37,7 @@ public class FamilyHubDbContext : IdentityDbContext<ApplicationUser, IdentityRol
     public DbSet<ShoppingListItem> ShoppingListItems => Set<ShoppingListItem>();
     public DbSet<Family> Families => Set<Family>();
     public DbSet<FamilyMember> FamilyMembers => Set<FamilyMember>();
+    public DbSet<FamilyInvitation> FamilyInvitations => Set<FamilyInvitation>();
 
     protected override void OnConfiguring(
         DbContextOptionsBuilder optionsBuilder)
@@ -60,4 +61,3 @@ public class FamilyHubDbContext : IdentityDbContext<ApplicationUser, IdentityRol
             typeof(FamilyHubDbContext).Assembly);
     }
 }
-

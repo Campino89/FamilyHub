@@ -1,0 +1,38 @@
+@page "/families/invitations/{familyId:guid?}"
+@model FamilyHub.Web.Pages.Families.InvitationsModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "/Pages/Account/_Layout.cshtml";
+    ViewData["Title"] = Model.FamilyId.HasValue ? "Mitglied einladen" : "Einladung annehmen";
+}
+<h2>@ViewData["Title"]</h2>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+@if (Model.Created is not null)
+{
+    <div class="alert alert-success">
+        Einladung erstellt. Der Code ist 48 Stunden gültig und kann nur einmal verwendet werden.
+    </div>
+    <label for="invitation-code" class="form-label">Einladungscode</label>
+    <textarea id="invitation-code" class="form-control font-monospace mb-3" rows="3" readonly>@Model.Created.Code</textarea>
+    <p>Teile den Code vertraulich mit dem eingeladenen Familienmitglied. Es muss sich mit der eingeladenen E-Mail-Adresse anmelden und den Code unter „Einladung annehmen“ eingeben.</p>
+}
+else
+{
+    <form method="post" asp-antiforgery="true">
+        @if (Model.FamilyId.HasValue)
+        {
+            <label asp-for="Value" class="form-label">E-Mail-Adresse des Familienmitglieds</label>
+            <input asp-for="Value" type="email" class="form-control mb-3" maxlength="256" required />
+            <button type="submit" class="btn btn-primary w-100">Einladung erstellen</button>
+        }
+        else
+        {
+            <label for="Value" class="form-label">Einladungscode</label>
+            <input id="Value" name="Value" class="form-control font-monospace mb-3" maxlength="64" autocomplete="off" spellcheck="false" required />
+            <button type="submit" class="btn btn-primary w-100">Einladung annehmen</button>
+        }
+    </form>
+}
+
+<a href="/families" class="btn btn-link mt-3 px-0">Zurück zu meinen Familien</a>

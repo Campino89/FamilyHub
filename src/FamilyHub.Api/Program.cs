@@ -24,6 +24,9 @@ builder.Services.AddScoped<IWeeklyMealPlanReader, WeeklyMealPlanReader>();
 builder.Services.AddScoped<ShoppingListService>();
 builder.Services.AddScoped<IFamilyRepository, FamilyRepository>();
 builder.Services.AddScoped<FamilyService>();
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
+builder.Services.AddScoped<IFamilyInvitationRepository, FamilyInvitationRepository>();
+builder.Services.AddScoped<FamilyInvitationService>();
 
 builder.Services.AddIdentityApiEndpoints<ApplicationUser>(
         FamilyHub.Infrastructure.Identity.IdentityServiceCollectionExtensions.ConfigureOptions)

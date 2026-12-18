@@ -22,10 +22,15 @@
                 <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
                     <span class="text-break">@family.Name</span>
                     <span class="badge text-bg-secondary">@(family.Role == "Owner" ? "Besitzer" : "Mitglied")</span>
+                    @if (family.Role == "Owner")
+                    {
+                        <a class="btn btn-sm btn-outline-primary" href="/families/invitations/@family.Id">Einladen</a>
+                    }
                 </li>
             }
         </ul>
     }
+    <a class="btn btn-outline-primary mb-3" href="/families/invitations">Einladung annehmen</a>
     <h3 class="h5 mt-4">Familie erstellen</h3>
     <form method="post" asp-antiforgery="true">
         <label asp-for="Name" class="form-label">Familienname</label>
