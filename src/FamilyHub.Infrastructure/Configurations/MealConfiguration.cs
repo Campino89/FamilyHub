@@ -26,7 +26,7 @@ public class MealConfiguration : IEntityTypeConfiguration<Meal>
             .WithMany(x => x.Meals)
             .UsingEntity(j => j.ToTable("MealMealComponents"));
 
-        builder.HasIndex(x => x.Name)
+        builder.HasIndex(x => new { x.FamilyId, x.Name })
             .IsUnique();
     }
 }

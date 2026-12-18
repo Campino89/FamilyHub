@@ -1,11 +1,14 @@
-﻿using FamilyHub.Domain.Meals;
+using FamilyHub.Domain.Meals;
 using FamilyHub.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using FamilyHub.Api.Families;
 using Microsoft.EntityFrameworkCore;
 
 namespace FamilyHub.Api.Controllers;
 
 [ApiController]
+[Authorize(Policy = FamilyAccessAuthorization.Policy)]
 [Route("api/[controller]")]
 public class MealsController : ControllerBase
 {
@@ -53,7 +56,7 @@ public class MealsController : ControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var meal = await _dbContext.Meals.FindAsync(id);
+        var meal = await _dbContext.Meals.SingleOrDefaultAsync(x => x.Id == id);
 
         if (meal is null)
         {

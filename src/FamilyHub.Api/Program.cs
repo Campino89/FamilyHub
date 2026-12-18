@@ -53,7 +53,7 @@ if (app.Environment.IsDevelopment())
 // Reject plaintext auth requests before reading the credential payload.
 app.Use(async (context, next) =>
 {
-    if ((context.Request.Path.StartsWithSegments("/api/auth") || context.Request.Path.StartsWithSegments("/api/families")) && !context.Request.IsHttps)
+    if (context.Request.Path.StartsWithSegments("/api") && !context.Request.IsHttps)
     {
         context.Response.StatusCode = StatusCodes.Status400BadRequest;
         await context.Response.WriteAsync("HTTPS is required for authentication.");
@@ -69,6 +69,7 @@ app.UseAuthorization();
 
 
 app.MapControllers();
+app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
 // Never expose the development email sender or identity endpoints in Production.
 if (app.Environment.IsDevelopment())

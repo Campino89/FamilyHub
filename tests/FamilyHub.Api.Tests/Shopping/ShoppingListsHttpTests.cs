@@ -1,4 +1,8 @@
 using System.Net;
+using System.Net.Http.Headers;
+using System.Text.Json;
+using FamilyHub.Api.Tests.Identity;
+using FamilyHub.Application.Families;
 using System.Net.Http.Json;
 using FamilyHub.Api.Controllers;
 using FamilyHub.Domain.Meals;
@@ -9,10 +13,11 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace FamilyHub.Api.Tests.Shopping;
 
-public sealed class ShoppingListsHttpTests : IDisposable
+public sealed class ShoppingListsHttpTests : IDisposable, IAsyncLifetime
 {
     private const string Week = "/api/shoppinglists/2026/40";
-    private readonly ShoppingApiFactory _factory = new();
+    private readonly AuthApiFactory _factory = new();
+    private Guid _familyId;
     private readonly HttpClient _client;
 
     public ShoppingListsHttpTests()
@@ -20,7 +25,8 @@ public sealed class ShoppingListsHttpTests : IDisposable
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions
         {
             BaseAddress = new Uri("https://localhost"),
-            AllowAutoRedirect = false
+            AllowAutoRedirect = false,
+            HandleCookies = false
         });
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<FamilyHubDbContext>();
@@ -29,6 +35,28 @@ public sealed class ShoppingListsHttpTests : IDisposable
             throw new InvalidOperationException("The HTTP tests must use SQLite.");
         db.Database.EnsureCreated();
     }
+
+    public async Task InitializeAsync()
+    {
+        const string email = "shopping@example.test";
+        const string password = "local shopping test passphrase";
+        using var registration = await _client.PostAsJsonAsync("/api/auth/register", new { email, password });
+        Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
+        using var confirmation = await _client.GetAsync(_factory.Emails.ConfirmationLink(email));
+        Assert.Equal(HttpStatusCode.OK, confirmation.StatusCode);
+        using var login = await _client.PostAsJsonAsync("/api/auth/login?useCookies=false", new { email, password });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        using var tokens = JsonDocument.Parse(await login.Content.ReadAsStringAsync());
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer", tokens.RootElement.GetProperty("accessToken").GetString());
+        using var creation = await _client.PostAsJsonAsync("/api/families", new { name = "Shopping tests" });
+        Assert.Equal(HttpStatusCode.Created, creation.StatusCode);
+        var family = Assert.IsType<FamilySummary>(await creation.Content.ReadFromJsonAsync<FamilySummary>());
+        _familyId = family.Id;
+        _client.DefaultRequestHeaders.Add("X-Family-Id", _familyId.ToString("D"));
+    }
+
+    public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
     public async Task Get_MissingList_Returns404()
@@ -148,6 +176,7 @@ public sealed class ShoppingListsHttpTests : IDisposable
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<FamilyHubDbContext>();
+        scope.ServiceProvider.GetRequiredService<FamilyDataScope>().Establish(_familyId);
         var plan = new WeeklyMealPlan(2026, 40);
         var meal = new Meal("Hähnchen");
         meal.AddComponent(new MealComponent("Reis"));

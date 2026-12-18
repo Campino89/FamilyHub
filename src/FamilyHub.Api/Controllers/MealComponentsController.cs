@@ -1,11 +1,14 @@
-﻿using FamilyHub.Domain.Meals;
+using FamilyHub.Domain.Meals;
 using FamilyHub.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using FamilyHub.Api.Families;
 using Microsoft.EntityFrameworkCore;
 
 namespace FamilyHub.Api.Controllers;
 
 [ApiController]
+[Authorize(Policy = FamilyAccessAuthorization.Policy)]
 [Route("api/mealcomponents")]
 public class MealComponentsController : ControllerBase
 {

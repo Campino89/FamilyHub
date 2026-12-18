@@ -1,10 +1,13 @@
 using FamilyHub.Application.Shopping;
 using FamilyHub.Domain.Shopping;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using FamilyHub.Api.Families;
 
 namespace FamilyHub.Api.Controllers;
 
 [ApiController]
+[Authorize(Policy = FamilyAccessAuthorization.Policy)]
 [Route("api/shoppinglists/{year:int}/{calendarWeek:int}")]
 public sealed class ShoppingListsController(ShoppingListService service) : ControllerBase
 {

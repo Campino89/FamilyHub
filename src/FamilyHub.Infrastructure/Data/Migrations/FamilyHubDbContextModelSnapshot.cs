@@ -111,9 +111,7 @@ namespace FamilyHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FamilyId");
-
-                    b.HasIndex("Name")
+                    b.HasIndex("FamilyId", "Name")
                         .IsUnique();
 
                     b.ToTable("Meals", (string)null);
@@ -135,9 +133,7 @@ namespace FamilyHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FamilyId");
-
-                    b.HasIndex("Name")
+                    b.HasIndex("FamilyId", "Name")
                         .IsUnique();
 
                     b.ToTable("MealComponents", (string)null);
@@ -183,9 +179,7 @@ namespace FamilyHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FamilyId");
-
-                    b.HasIndex("Name")
+                    b.HasIndex("FamilyId", "Name")
                         .IsUnique();
 
                     b.ToTable("SideDishes", (string)null);
@@ -208,9 +202,7 @@ namespace FamilyHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FamilyId");
-
-                    b.HasIndex("Year", "CalendarWeek")
+                    b.HasIndex("FamilyId", "Year", "CalendarWeek")
                         .IsUnique();
 
                     b.ToTable("WeeklyMealPlans", (string)null);
@@ -233,9 +225,7 @@ namespace FamilyHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FamilyId");
-
-                    b.HasIndex("Year", "CalendarWeek")
+                    b.HasIndex("FamilyId", "Year", "CalendarWeek")
                         .IsUnique();
 
                     b.ToTable("ShoppingLists", (string)null);

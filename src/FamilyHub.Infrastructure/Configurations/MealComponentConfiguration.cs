@@ -23,7 +23,7 @@ public class MealComponentConfiguration
             .IsRequired()
             .HasMaxLength(200);
 
-        builder.HasIndex(x => x.Name)
+        builder.HasIndex(x => new { x.FamilyId, x.Name })
             .IsUnique();
     }
 }

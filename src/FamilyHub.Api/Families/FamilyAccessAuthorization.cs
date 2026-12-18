@@ -1,5 +1,6 @@
 using FamilyHub.Application.Families;
 using FamilyHub.Infrastructure.Identity;
+using FamilyHub.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 
@@ -13,6 +14,7 @@ public static class FamilyAccessAuthorization
     public static IServiceCollection AddFamilyAccessAuthorization(this IServiceCollection services)
     {
         services.AddScoped<CurrentFamilyContext>();
+        services.AddScoped<FamilyDataScope>();
         services.AddScoped<ICurrentFamily>(sp => sp.GetRequiredService<CurrentFamilyContext>());
         services.AddScoped<IAuthorizationHandler, FamilyMembershipHandler>();
 
@@ -30,7 +32,7 @@ public static class FamilyAccessAuthorization
 public sealed class FamilyMembershipRequirement : IAuthorizationRequirement { }
 
 public sealed class FamilyMembershipHandler(UserManager<ApplicationUser> users,
-    FamilyService families, CurrentFamilyContext current)
+    FamilyService families, CurrentFamilyContext current, FamilyDataScope dataScope)
     : AuthorizationHandler<FamilyMembershipRequirement>
 {
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context,
@@ -54,6 +56,7 @@ public sealed class FamilyMembershipHandler(UserManager<ApplicationUser> users,
             return;
 
         current.Establish(new FamilyAccess(actor.Id, family));
+        dataScope.Establish(family.Id);
         context.Succeed(requirement);
     }
 }

@@ -30,11 +30,7 @@ public class WeeklyMealPlanConfiguration
             .HasForeignKey(x => x.WeeklyMealPlanId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(x => new
-        {
-            x.Year,
-            x.CalendarWeek
-        })
+        builder.HasIndex(x => new { x.FamilyId, x.Year, x.CalendarWeek })
         .IsUnique();
     }
 }

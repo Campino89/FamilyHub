@@ -28,11 +28,7 @@ public class ShoppingListConfiguration
 
         // Pro Jahr und Kalenderwoche darf es
         // nur eine Einkaufsliste geben.
-        builder.HasIndex(x => new
-        {
-            x.Year,
-            x.CalendarWeek
-        })
+        builder.HasIndex(x => new { x.FamilyId, x.Year, x.CalendarWeek })
         .IsUnique();
 
         // Eine Einkaufsliste besitzt mehrere Einträge.

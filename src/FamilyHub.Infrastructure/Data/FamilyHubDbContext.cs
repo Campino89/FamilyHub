@@ -8,7 +8,7 @@ using FamilyHub.Domain.Shopping;
 
 namespace FamilyHub.Infrastructure.Data;
 
-public class FamilyHubDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
+public partial class FamilyHubDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
     // Wird von EF Core Design-Time verwendet
     public FamilyHubDbContext()
@@ -17,9 +17,10 @@ public class FamilyHubDbContext : IdentityDbContext<ApplicationUser, IdentityRol
 
     // Wird später von unserer API verwendet
     public FamilyHubDbContext(
-        DbContextOptions<FamilyHubDbContext> options)
+        DbContextOptions<FamilyHubDbContext> options, FamilyDataScope? familyDataScope = null)
         : base(options)
     {
+        _familyDataScope = familyDataScope;
     }
 
     public DbSet<Meal> Meals => Set<Meal>();
@@ -59,5 +60,6 @@ public class FamilyHubDbContext : IdentityDbContext<ApplicationUser, IdentityRol
 
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(FamilyHubDbContext).Assembly);
+        ApplyFamilyDataFilters(modelBuilder);
     }
 }

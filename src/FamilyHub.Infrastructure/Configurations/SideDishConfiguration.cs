@@ -22,7 +22,7 @@ public class SideDishConfiguration : IEntityTypeConfiguration<SideDish>
             .IsRequired()
             .HasMaxLength(200);
 
-        builder.HasIndex(x => x.Name)
+        builder.HasIndex(x => new { x.FamilyId, x.Name })
             .IsUnique();
     }
 }
