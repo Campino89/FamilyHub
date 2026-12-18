@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FamilyHub.Domain\FamilyHub.Domain.csproj" />
+    <ProjectReference Include="..\FamilyHub.Application\FamilyHub.Application.csproj" />
   </ItemGroup>
 
 </Project>
